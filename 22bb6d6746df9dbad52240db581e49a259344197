@@ -16,6 +16,24 @@
       "message": "ziyi works",
       "revId": "22bb6d6746df9dbad52240db581e49a259344197",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f1ee7b9a_c08aa0dc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 38138
+      },
+      "writtenOn": "2026-12-19T13:04:47Z",
+      "side": 1,
+      "message": "No issues with output? I tried to setup it before few times and had 1) connected PC could not get stream and 2) prewiew had wrong sides sizing. Or it is already fixed from kernel update?",
+      "parentUuid": "65077c25_3c8e22f3",
+      "revId": "22bb6d6746df9dbad52240db581e49a259344197",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
