@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstdint>
+#include <mutex>
 #include <optional>
 
 enum notify_t {
@@ -44,21 +45,22 @@ struct _oem_msg {
 static_assert(sizeof(_oem_msg) == 264);
 
 typedef void (*init_current_sensors_t)(bool debug);
-typedef void (*process_msg_t)(_oem_msg* msg);
+typedef int (*process_msg_t)(_oem_msg* msg);
 
 class SscCalApiWrapper {
   public:
     static SscCalApiWrapper& getInstance();
 
     void initCurrentSensors(bool debug);
-    void sendNotify(uint32_t sensorType, notify_t notifyType, float value,
-                    std::optional<float> cct = std::nullopt);
+    int sendNotify(uint32_t sensorType, notify_t notifyType, float value,
+                   std::optional<float> cct = std::nullopt);
 
   private:
     SscCalApiWrapper();
     ~SscCalApiWrapper();
 
-    void* mSscCalApiHandle;
-    process_msg_t process_msg;
-    init_current_sensors_t init_current_sensors;
+    std::mutex mMutex;
+    void* mSscCalApiHandle = nullptr;
+    process_msg_t process_msg = nullptr;
+    init_current_sensors_t init_current_sensors = nullptr;
 };
