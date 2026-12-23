@@ -13,15 +13,15 @@
 
 SscCalApiWrapper::SscCalApiWrapper() {
     mSscCalApiHandle = dlopen("libssccalapi@2.0.so", RTLD_NOW);
-    if (mSscCalApiHandle) {
+    if (mSscCalApiHandle != nullptr) {
         init_current_sensors =
                 (init_current_sensors_t)dlsym(mSscCalApiHandle, "_Z20init_current_sensorsb");
-        if (init_current_sensors == NULL) {
+        if (init_current_sensors == nullptr) {
             LOG(ERROR) << "could not find init_current_sensors: " << dlerror();
         }
 
         process_msg = (process_msg_t)dlsym(mSscCalApiHandle, "_Z11process_msgP8_oem_msg");
-        if (process_msg == NULL) {
+        if (process_msg == nullptr) {
             LOG(ERROR) << "could not find process_msg: " << dlerror();
         }
     } else {
@@ -30,7 +30,13 @@ SscCalApiWrapper::SscCalApiWrapper() {
 }
 
 SscCalApiWrapper::~SscCalApiWrapper() {
-    dlclose(mSscCalApiHandle);
+    std::lock_guard<std::mutex> lock(mMutex);
+    init_current_sensors = nullptr;
+    process_msg = nullptr;
+    if (mSscCalApiHandle != nullptr) {
+        dlclose(mSscCalApiHandle);
+        mSscCalApiHandle = nullptr;
+    }
 }
 
 SscCalApiWrapper& SscCalApiWrapper::getInstance() {
@@ -39,15 +45,18 @@ SscCalApiWrapper& SscCalApiWrapper::getInstance() {
 }
 
 void SscCalApiWrapper::initCurrentSensors(bool debug) {
-    if (init_current_sensors != NULL) {
+    std::lock_guard<std::mutex> lock(mMutex);
+    if (init_current_sensors != nullptr) {
         init_current_sensors(debug);
     }
 }
 
-void SscCalApiWrapper::processMsg(_oem_msg* msg) {
-    if (process_msg != NULL) {
-        LOG(DEBUG) << "sending oem_msg for sensor " << msg->sensorType
-                   << " with type: " << msg->notifyType << " and value: " << msg->value;
-        process_msg(msg);
+int SscCalApiWrapper::processMsg(_oem_msg* msg) {
+    std::lock_guard<std::mutex> lock(mMutex);
+    if (msg == nullptr || process_msg == nullptr) {
+        return -1;
     }
+    LOG(DEBUG) << "sending oem_msg for sensor " << msg->sensorType
+               << " with type: " << msg->notifyType << " and value: " << msg->value;
+    return process_msg(msg);
 }

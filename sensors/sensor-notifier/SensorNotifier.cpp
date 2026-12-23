@@ -28,16 +28,16 @@ SensorNotifier::~SensorNotifier() {
 
 Result SensorNotifier::initializeSensorQueue(std::string typeAsString, bool wakeup,
                                              sp<IEventQueueCallback> callback) {
-    Result res;
+    Result res = Result::BAD_VALUE;
     std::vector<SensorInfo> sensorList;
 
-    mManager->getSensorList([&sensorList, &res](const auto& l, auto r) {
+    auto listRet = mManager->getSensorList([&sensorList, &res](const auto& l, auto r) {
         sensorList = l;
         res = r;
     });
-    if (res != Result::OK) {
+    if (!listRet.isOk() || res != Result::OK) {
         LOG(ERROR) << "failed to get sensors list";
-        return res;
+        return listRet.isOk() ? res : Result::UNKNOWN_ERROR;
     }
     auto it = std::find_if(sensorList.begin(), sensorList.end(),
                            [this, &typeAsString, &wakeup](const SensorInfo& sensor) {
@@ -52,20 +52,22 @@ Result SensorNotifier::initializeSensorQueue(std::string typeAsString, bool wake
         return Result::NOT_EXIST;
     }
 
-    mManager->createEventQueue(callback, [this, &res](const auto& q, auto r) {
+    res = Result::BAD_VALUE;
+    auto queueRet = mManager->createEventQueue(callback, [this, &res](const auto& q, auto r) {
         this->mQueue = q;
         res = r;
     });
-    if (res != Result::OK) {
+    if (!queueRet.isOk() || res != Result::OK || mQueue == nullptr) {
         LOG(ERROR) << "failed to create event queue";
-        return res;
+        mQueue = nullptr;
+        return queueRet.isOk() && res != Result::OK ? res : Result::UNKNOWN_ERROR;
     }
 
     return Result::OK;
 }
 
 void SensorNotifier::activate() {
-    if (mActive) {
+    if (mActive || mThread.joinable()) {
         return;
     }
     mActive = true;
@@ -73,14 +75,14 @@ void SensorNotifier::activate() {
 }
 
 void SensorNotifier::deactivate() {
-    if (!mActive) {
-        return;
-    }
     mActive = false;
     if (mThread.joinable()) {
         mThread.join();
     }
-    if (mQueue != nullptr) {
-        mQueue->disableSensor(mSensorHandle);
+    if (mQueue != nullptr && mSensorHandle >= 0) {
+        auto res = mQueue->disableSensor(mSensorHandle);
+        if (!res.isOk()) {
+            LOG(ERROR) << "failed to disable sensor: transport error";
+        }
     }
 }
