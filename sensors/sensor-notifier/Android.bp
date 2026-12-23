@@ -19,18 +19,32 @@ cc_binary {
     srcs: [
         "main.cpp",
         "notifiers/AodNotifier.cpp",
+        "notifiers/CwbLightNotifier.cpp",
         "notifiers/LightNotifier.cpp",
         "notifiers/NonUiNotifier.cpp",
         "SensorNotifier.cpp",
+        "udals/CwbClient.cpp",
+        "udals/UDalsBleedCompensator.cpp",
         "utils/SensorNotifierUtils.cpp",
         "utils/SscCalApiWrapper.cpp",
     ],
 
     shared_libs: [
         "libbase",
+        "libbinder_ndk",
+        "libcutils",
         "libhidlbase",
+        "libjsoncpp",
+        "libnativewindow",
         "libutils",
         "android.frameworks.sensorservice@1.0",
+        "android.hardware.common-V2-ndk",
+        "vendor.qti.hardware.display.config-V5-ndk",
+    ],
+
+    static_libs: [
+        "libaidlcommonsupport",
+        "libxiaomi-udals-model",
     ],
 
     whole_static_libs: select(soong_config_variable("xiaomi_sm8450_sensor_notifier", "extension_lib"), {
