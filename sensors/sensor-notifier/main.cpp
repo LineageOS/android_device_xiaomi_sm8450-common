@@ -17,6 +17,7 @@
 #include "SensorNotifierExt.h"
 #include "SscCalApi.h"
 #include "notifiers/AodNotifier.h"
+#include "notifiers/CwbLightNotifier.h"
 #include "notifiers/LightNotifier.h"
 #include "notifiers/NonUiNotifier.h"
 
@@ -58,6 +59,9 @@ int main() {
     notifiers.push_back(std::make_unique<AodNotifier>(manager));
     notifiers.push_back(std::make_unique<LightNotifier>(manager));
     notifiers.push_back(std::make_unique<NonUiNotifier>(manager));
+    if (android::base::GetBoolProperty("ro.vendor.sensors.notifier.cwb_light.enabled", false)) {
+        notifiers.push_back(std::make_unique<CwbLightNotifier>(manager));
+    }
     for (const auto& notifier : notifiers) {
         notifier->activate();
     }
