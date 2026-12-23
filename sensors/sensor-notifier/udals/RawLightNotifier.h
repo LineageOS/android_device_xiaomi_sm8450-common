@@ -1,0 +1,33 @@
+/*
+ * Copyright (C) 2026 The LineageOS Project
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#pragma once
+
+#include <cstdint>
+#include <memory>
+
+#include "CwbClient.h"
+#include "SensorNotifier.h"
+#include "UDalsBleedCompensator.h"
+
+class RawLightNotifier : public SensorNotifier {
+  public:
+    explicit RawLightNotifier(sp<ISensorManager> manager);
+    ~RawLightNotifier() override;
+
+  protected:
+    void notify() override;
+
+  private:
+    void updateBacklight(uint32_t rawBacklight);
+    bool setSensorEnabled(bool enable);
+
+    bool mEnabled = false;
+    bool mForwardDisplayState = true;
+    int32_t mSamplingPeriodUs = 20000;
+    std::shared_ptr<UDalsBleedCompensator> mCompensator;
+    std::shared_ptr<CwbClient> mCwbClient;
+};
