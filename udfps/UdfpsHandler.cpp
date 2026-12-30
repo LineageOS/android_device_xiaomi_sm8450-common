@@ -210,6 +210,17 @@ class XiaomiSm8450UdfpsHandler : public UdfpsHandler {
 
     void onAuthenticationFailed() { onFingerUp(); }
 
+    bool hasHeartRateLight() override { return true; }
+
+    bool setHeartRateLight(bool on) override {
+        struct disp_local_hbm_req displayLhbmRequest = {
+                .base = displayBasePrimary,
+                .local_hbm_value = on ? LHBM_TARGET_BRIGHTNESS_GREEN_500NIT
+                                      : LHBM_TARGET_BRIGHTNESS_OFF_FINGER_UP,
+        };
+        return ioctl(disp_fd_.get(), MI_DISP_IOCTL_SET_LOCAL_HBM, &displayLhbmRequest) >= 0;
+    }
+
   private:
     fingerprint_device_t* mDevice;
     android::base::unique_fd disp_fd_;
