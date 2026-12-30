@@ -6,4 +6,18 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Whether device has a screen with a higher aspect ratio -->
     <bool name="config_haveHigherAspectRatioScreen">true</bool>
+
+    <!-- Gestures that are detected by a sensor -->
+    <string-array name="config_sensorGestureNames" translatable="false">
+        <item>back_double_tap</item>
+        <item>back_triple_tap</item>
+    </string-array>
+    <string-array name="config_sensorGestureTypes" translatable="false">
+        <item>xiaomi.sensor.dbtap</item>
+        <item>xiaomi.sensor.dbtap</item>
+    </string-array>
+    <integer-array name="config_sensorGestureValues" translatable="false">
+        <item>2</item>
+        <item>3</item>
+    </integer-array>
 </resources>
