@@ -1,0 +1,7 @@
+# Run the face models on the compute DSP
+allow hal_face_default vendor_qdsp_device:chr_file r_file_perms;
+allow hal_face_default vendor_xdsp_device:chr_file r_file_perms;
+allow hal_face_default vendor_dmabuf_system_heap_device:chr_file r_file_perms;
+allow hal_face_default dmabuf_system_heap_device:chr_file r_file_perms;
+r_dir_file(hal_face_default, adsprpcd_file)
+get_prop(hal_face_default, vendor_adsprpc_prop)
