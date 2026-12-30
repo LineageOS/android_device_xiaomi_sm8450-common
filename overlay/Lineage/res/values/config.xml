@@ -6,4 +6,10 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Whether device has a screen with a higher aspect ratio -->
     <bool name="config_haveHigherAspectRatioScreen">true</bool>
+
+    <!-- Sensor that detects double and triple taps on the back of the device -->
+    <string name="config_backDoubleTapSensorType" translatable="false">xiaomi.sensor.dbtap</string>
+    <integer name="config_backDoubleTapSensorValue">2</integer>
+    <string name="config_backTripleTapSensorType" translatable="false">xiaomi.sensor.dbtap</string>
+    <integer name="config_backTripleTapSensorValue">3</integer>
 </resources>
