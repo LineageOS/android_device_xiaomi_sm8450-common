@@ -9,6 +9,9 @@
 #include "SensorNotifierUtils.h"
 
 #include <android-base/logging.h>
+#include <unistd.h>
+
+#include <cstdlib>
 
 bool readBool(int fd) {
     char c;
@@ -27,6 +30,25 @@ bool readBool(int fd) {
     }
 
     return c != '0';
+}
+
+bool readInt(int fd, int* value) {
+    char buf[16];
+
+    if (lseek(fd, 0, SEEK_SET) < 0) {
+        PLOG(ERROR) << "failed to seek fd";
+        return false;
+    }
+
+    ssize_t rc = read(fd, buf, sizeof(buf) - 1);
+    if (rc <= 0) {
+        PLOG(ERROR) << "failed to read int from fd";
+        return false;
+    }
+    buf[rc] = '\0';
+
+    *value = atoi(buf);
+    return true;
 }
 
 std::shared_ptr<disp_event_resp> parseDispEvent(int fd) {
