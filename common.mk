@@ -146,6 +146,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.biometrics.face-service.lineage
 
+ifneq ($(FACEUNLOCK_DSP_SOC),)
+$(call inherit-product-if-exists, vendor/qcom/faceunlock-dsp/dsp.mk)
+endif
+
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.biometrics.face.xml
 
