@@ -44,10 +44,20 @@ void SscCalApiWrapper::initCurrentSensors(bool debug) {
     }
 }
 
-void SscCalApiWrapper::processMsg(_oem_msg* msg) {
+void SscCalApiWrapper::sendNotify(uint32_t sensorType, notify_t notifyType, float value,
+                                  std::optional<float> cct) {
     if (process_msg != NULL) {
-        LOG(DEBUG) << "sending oem_msg for sensor " << msg->sensorType
-                   << " with type: " << msg->notifyType << " and value: " << msg->value;
-        process_msg(msg);
+        LOG(DEBUG) << "sending oem_msg for sensor " << sensorType << " with type: " << notifyType
+                   << " and value: " << value;
+        _oem_msg msg = {
+                .sensorType = sensorType,
+                .notifyTypeInt = notifyType,
+                .valueCount = cct ? 2.0f : 1.0f,
+                .command = SEND_NOTIFY,
+                .notifyType = static_cast<float>(notifyType),
+                .value = value,
+                .cct = cct.value_or(0.0f),
+        };
+        process_msg(&msg);
     }
 }

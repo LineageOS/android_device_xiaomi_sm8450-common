@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 enum notify_t {
     BRIGHTNESS = 17,
@@ -16,17 +17,31 @@ enum notify_t {
     POWER_STATE = 202,
 };
 
+enum command_t {
+    CALIBRATE = 1,
+    SET_CONFIG = 2,
+    GET_CONFIG = 3,
+    SELFTEST = 4,
+    SEND_NOTIFY = 5,
+    GET_CALIBRATED = 6,
+    SET_DEBUG = 7,
+};
+
 struct _oem_msg {
     uint32_t sensorType;
-    notify_t notifyType;
-    float unknown1;
-    float unknown2;
-    float notifyTypeFloat;
+    // Set by stock, but not read by libssccalapi
+    notify_t notifyTypeInt;
+    // Contains the result after the call
+    float valueCount;
+    float command;
+    float notifyType;
     float value;
-
-    // Add padding up to 264 bytes
-    float unused[60];
+    float cct;
+    float unused[59];
 };
+
+// process_msg() clears this many bytes
+static_assert(sizeof(_oem_msg) == 264);
 
 typedef void (*init_current_sensors_t)(bool debug);
 typedef void (*process_msg_t)(_oem_msg* msg);
@@ -36,7 +51,8 @@ class SscCalApiWrapper {
     static SscCalApiWrapper& getInstance();
 
     void initCurrentSensors(bool debug);
-    void processMsg(_oem_msg* msg);
+    void sendNotify(uint32_t sensorType, notify_t notifyType, float value,
+                    std::optional<float> cct = std::nullopt);
 
   private:
     SscCalApiWrapper();
